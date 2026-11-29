@@ -27,7 +27,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > app/ultranet.jks
           printf 'KEY_ALIAS=ultranet\nKEY_PASSWORD=%s\nSTORE_FILE=ultranet.jks\n' "$KEY_PASSWORD" > signing.properties
       - name: Build
-        run: ./gradlew --no-daemon assembleVanillaRelease
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleVanillaRelease
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
