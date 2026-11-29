@@ -461,6 +461,12 @@ class DownloadWorker @AssistedInject constructor(
                         )
                         throw ExpiredUrlException()
                     }
+                    // Modified for Ultranet: say which server refused and how, so the store can
+                    // explain a block by a filter (NetFree answers 418) in Hebrew.
+                    val refused = runCatching {
+                        java.net.URI(gFile.url).let { "${it.scheme}://${it.host}${it.path.substringBeforeLast('/')}" }
+                    }.getOrDefault("?")
+                    Log.e(TAG, "ULTRANET-DOWNLOAD [$code] $refused (${download.packageName})")
                     throw DownloadFailedException()
                 }
 

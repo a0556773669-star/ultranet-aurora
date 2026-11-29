@@ -9,7 +9,9 @@ Changes from the original:
    Filtered networks such as NetFree inspect HTTPS with their own root certificate, which is
    installed in the device's trusted store. Pinning rejected it, so downloads from
    play.googleapis.com failed. Connections are still verified against the trusted certificates.
-2. The version name is `4.8.4-ultranet1`, and the build is signed with Ultranet's key
+2. A refused download is logged with its HTTP code and server
+   (`app/src/main/java/com/aurora/store/data/work/DownloadWorker.kt`, `ULTRANET-DOWNLOAD`).
+3. The version name is `4.8.4-ultranet2`, and the build is signed with Ultranet's key
    (`.github/workflows/build.yml`).
 
 The complete source of every published APK is this repository at the matching release tag.
