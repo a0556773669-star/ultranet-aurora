@@ -115,6 +115,14 @@ class DownloadWorker @AssistedInject constructor(
     // verification gate doesn't hash large APKs a second time.
     private val verifiedFiles = mutableSetOf<String>()
 
+    // Modified for Ultranet: see downloadFile.
+    private val PLAY_DOWNLOAD = "https://play.googleapis.com/download"
+    private val ULTRANET_RELAY = "https://ultranet-relay.a0556773669.workers.dev/download"
+
+    private fun isFilterBlock(response: okhttp3.Response): Boolean =
+        runCatching { response.peekBody(4096).string().contains("netfree", ignoreCase = true) }
+            .getOrDefault(false)
+
     inner class NoNetworkException : Exception(context.getString(R.string.title_no_network))
     inner class NothingToDownloadException : Exception(context.getString(R.string.purchase_no_file))
     inner class DownloadFailedException : Exception(context.getString(R.string.download_failed))
@@ -445,7 +453,18 @@ class DownloadWorker @AssistedInject constructor(
                     headers["Range"] = "bytes=$existingBytes-"
                 }
 
-                val response = okHttpClient.call(gFile.url, headers)
+                var response = okHttpClient.call(gFile.url, headers)
+                // Modified for Ultranet: a filter such as NetFree may refuse Google Play's file
+                // server (418, or 403 from a filter's block page). The same download, with its
+                // own short-lived token, is then fetched through Ultranet's relay, which only
+                // streams play.googleapis.com/download/by-token and stores nothing.
+                if ((response.code == 418 || (response.code == HTTP_FORBIDDEN && isFilterBlock(response))) &&
+                    gFile.url.startsWith(PLAY_DOWNLOAD)
+                ) {
+                    Log.w(TAG, "ULTRANET-DOWNLOAD [${response.code}] $PLAY_DOWNLOAD/by-token (${download.packageName}), via relay")
+                    response.close()
+                    response = okHttpClient.call(ULTRANET_RELAY + gFile.url.removePrefix(PLAY_DOWNLOAD), headers)
+                }
                 if (!response.isSuccessful) {
                     val code = response.code
                     response.close()

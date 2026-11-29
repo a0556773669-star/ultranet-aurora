@@ -67,7 +67,7 @@ configure<ApplicationExtension> {
         }
 
         versionCode = 76
-        versionName = "4.8.4-ultranet2"
+        versionName = "4.8.4-ultranet3"
 
         testInstrumentationRunner = "com.aurora.store.HiltInstrumentationTestRunner"
         testInstrumentationRunnerArguments["disableAnalytics"] = "true"

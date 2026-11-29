@@ -11,7 +11,10 @@ Changes from the original:
    play.googleapis.com failed. Connections are still verified against the trusted certificates.
 2. A refused download is logged with its HTTP code and server
    (`app/src/main/java/com/aurora/store/data/work/DownloadWorker.kt`, `ULTRANET-DOWNLOAD`).
-3. The version name is `4.8.4-ultranet2`, and the build is signed with Ultranet's key
+3. When a filter refuses Google Play's file server, the same download is fetched through
+   Ultranet's relay (https://ultranet-relay.a0556773669.workers.dev), which only streams
+   play.googleapis.com/download/by-token and stores nothing.
+4. The version name is `4.8.4-ultranet3`, and the build is signed with Ultranet's key
    (`.github/workflows/build.yml`).
 
 The complete source of every published APK is this repository at the matching release tag.
